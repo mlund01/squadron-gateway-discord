@@ -23,7 +23,7 @@
 // transient disconnects don't drop events.
 package main
 
-import "github.com/mlund01/squadron-gateway-sdk"
+import "github.com/mlund01/squadron-gateway-sdk/v2"
 
 func main() {
 	gateway.Serve(newDiscordGateway())

@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	gatewaysdk "github.com/mlund01/squadron-gateway-sdk"
+	gatewaysdk "github.com/mlund01/squadron-gateway-sdk/v2"
 )
 
 // TestPostPayloadParsing pins the JSON contract the LLM produces against

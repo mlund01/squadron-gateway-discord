@@ -5,7 +5,7 @@ import (
 	"testing"
 
 	"github.com/bwmarrin/discordgo"
-	gatewaysdk "github.com/mlund01/squadron-gateway-sdk"
+	gatewaysdk "github.com/mlund01/squadron-gateway-sdk/v2"
 )
 
 func TestDisplayResponder(t *testing.T) {

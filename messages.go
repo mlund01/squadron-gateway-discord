@@ -8,7 +8,7 @@ import (
 	"strings"
 
 	"github.com/bwmarrin/discordgo"
-	gatewaysdk "github.com/mlund01/squadron-gateway-sdk"
+	gatewaysdk "github.com/mlund01/squadron-gateway-sdk/v2"
 )
 
 // postQuestion posts a fresh request to Discord. Idempotent on
@@ -109,17 +109,17 @@ type discordEmbed struct {
 // postMessage renders a builtins.gateway.post payload (text + markdown,
 // embeds) plus squadron-supplied file attachments and posts it, honoring an
 // optional channel override (falling back to the configured default channel).
-func (g *discordGateway) postMessage(payload string, attachments []gatewaysdk.FileAttachment) error {
+func (g *discordGateway) postMessage(payload string, attachments []gatewaysdk.FileAttachment) (string, error) {
 	var p discordPostPayload
 	if err := json.Unmarshal([]byte(payload), &p); err != nil {
-		return fmt.Errorf("parse message payload: %w", err)
+		return "", fmt.Errorf("parse message payload: %w", err)
 	}
 	g.mu.Lock()
 	sess := g.session
 	channel := g.channelID
 	g.mu.Unlock()
 	if sess == nil {
-		return fmt.Errorf("discord session not initialized")
+		return "", fmt.Errorf("discord session not initialized")
 	}
 	if p.Channel != "" {
 		channel = g.resolveNotifyChannel(sess, p.Channel, channel)
@@ -145,10 +145,11 @@ func (g *discordGateway) postMessage(payload string, attachments []gatewaysdk.Fi
 			Reader:      bytes.NewReader(a.Content),
 		})
 	}
-	if _, err := sess.ChannelMessageSendComplex(channel, msg); err != nil {
-		return fmt.Errorf("post message: %w", err)
+	posted, err := sess.ChannelMessageSendComplex(channel, msg)
+	if err != nil {
+		return "", fmt.Errorf("post message: %w", err)
 	}
-	return nil
+	return channel + ":" + posted.ID, nil
 }
 
 // resolveNotifyChannel turns a per-mission channel override into a channel ID.

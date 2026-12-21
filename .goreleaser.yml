@@ -37,6 +37,7 @@ checksum:
   algorithm: sha256
 
 release:
+  make_latest: false
   github:
     owner: mlund01
     name: squadron-gateway-discord

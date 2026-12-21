@@ -8,7 +8,7 @@ import (
 	"sync"
 
 	"github.com/bwmarrin/discordgo"
-	gatewaysdk "github.com/mlund01/squadron-gateway-sdk"
+	gatewaysdk "github.com/mlund01/squadron-gateway-sdk/v2"
 )
 
 type discordGateway struct {
@@ -100,13 +100,17 @@ func (g *discordGateway) OnNotification(ctx context.Context, rec gatewaysdk.Noti
 	return g.postNotification(rec)
 }
 
-func (g *discordGateway) PostMessage(ctx context.Context, req gatewaysdk.PostMessageRequest) error {
-	return g.postMessage(req.Payload, req.Attachments)
+func (g *discordGateway) PostMessage(ctx context.Context, req gatewaysdk.PostMessageRequest) (gatewaysdk.PostMessageResponse, error) {
+	if err := ctx.Err(); err != nil {
+		return gatewaysdk.PostMessageResponse{}, err
+	}
+	id, err := g.postMessage(req.Payload, req.Attachments)
+	return gatewaysdk.PostMessageResponse{MessageID: id}, err
 }
 
 func (g *discordGateway) MessageToolSpec(ctx context.Context) (gatewaysdk.MessageToolSpec, error) {
 	return gatewaysdk.MessageToolSpec{
-		Description: discordPostDescription,
+		Description:  discordPostDescription,
 		ParamsSchema: discordPostSchema,
 	}, nil
 }
